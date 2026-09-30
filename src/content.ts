@@ -1,7 +1,7 @@
 import { randomHeadline, randomMessage } from "./messages";
 import { GentleRoar } from "./roar";
 import { getEscalationSnapshot, shouldTrigger } from "./state/escalation";
-import { getStoredState } from "./storage";
+import { getStoredState, localDate } from "./storage";
 import type { Settings } from "./shared/types";
 import { TigerUI } from "./ui/tiger";
 
@@ -11,6 +11,7 @@ const SAVE_INTERVAL_SECONDS = 10;
 let activeSeconds = 0;
 let unsavedSeconds = 0;
 let lastInteractionAt = 0;
+let usageDate = localDate();
 let settings: Settings;
 let ui: TigerUI | undefined;
 const roar = new GentleRoar();
@@ -52,6 +53,14 @@ function ensureUI(): TigerUI {
 }
 
 async function tick(): Promise<void> {
+  const today = localDate();
+  if (today !== usageDate) {
+    usageDate = today;
+    activeSeconds = 0;
+    unsavedSeconds = 0;
+    ui?.dismiss();
+  }
+
   if (!isActivelyConsuming()) return;
   const previous = getEscalationSnapshot(activeSeconds, settings);
   activeSeconds += 1;
@@ -82,12 +91,15 @@ function handleNavigation(): void {
 async function start(): Promise<void> {
   const stored = await getStoredState();
   settings = stored.settings;
+  usageDate = stored.dailyUsage.date;
   activeSeconds = stored.dailyUsage.activeSeconds;
   const interactionEvents: Array<keyof WindowEventMap> = ["wheel", "scroll", "pointerdown", "touchstart", "keydown"];
   interactionEvents.forEach((event) => window.addEventListener(event, recordInteraction, { passive: true }));
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes.settings?.newValue) settings = changes.settings.newValue as Settings;
+    if (area !== "local" || !changes.settings?.newValue) return;
+    settings = changes.settings.newValue as Settings;
+    if (!settings.enabled) ui?.dismiss();
   });
 
   window.addEventListener("popstate", handleNavigation);

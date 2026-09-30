@@ -4,7 +4,7 @@ import type { DailyUsage, Settings, StoredState } from "./shared/types";
 const SETTINGS_KEY = "settings";
 const USAGE_KEY = "dailyUsage";
 
-function localDate(): string {
+export function localDate(): string {
   return new Date().toLocaleDateString("en-CA");
 }
 

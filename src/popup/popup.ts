@@ -23,8 +23,7 @@ function formatTime(seconds: number): string {
   return `${minutes}m ${remainder}s`;
 }
 
-async function render(): Promise<void> {
-  const state = await getStoredState();
+function render(state: Awaited<ReturnType<typeof getStoredState>>): void {
   const snapshot = getEscalationSnapshot(state.dailyUsage.activeSeconds, state.settings);
   const [label, detail] = STATUS[snapshot.stage];
   const enabled = byId<HTMLInputElement>("enabled");
@@ -37,17 +36,25 @@ async function render(): Promise<void> {
   byId("protection").textContent = state.settings.enabled ? "ON" : "OFF";
   enabled.checked = state.settings.enabled;
   roar.checked = state.settings.roarEnabled;
+}
+
+async function start(): Promise<void> {
+  const state = await getStoredState();
+  const enabled = byId<HTMLInputElement>("enabled");
+  const roar = byId<HTMLInputElement>("roar");
+  render(state);
 
   enabled.addEventListener("change", async () => {
     state.settings.enabled = enabled.checked;
     await saveSettings(state.settings);
-    await render();
-  }, { once: true });
+    render(state);
+  });
 
   roar.addEventListener("change", async () => {
     state.settings.roarEnabled = roar.checked;
     await saveSettings(state.settings);
-  }, { once: true });
+    render(state);
+  });
 }
 
-void render();
+void start();
