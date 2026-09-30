@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LinkedOut</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <div class="kicker">Your feed has a natural predator</div>
+          <h1>LinkedOut <span>🐯</span></h1>
+        </div>
+        <label class="master" title="Feed protection">
+          <input id="enabled" type="checkbox" />
+          <span></span>
+        </label>
+      </header>
+
+      <section class="status-card">
+        <div class="sun"></div>
+        <img class="tiger" src="tigers/siberian-cute.webp" alt="A round Siberian tiger in the snow" />
+        <div class="status-copy">
+          <small>Tiger status</small>
+          <strong id="status">😴 Sleeping</strong>
+          <span id="status-detail">The jungle is suspiciously quiet.</span>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Today's LinkedIn feed statistics">
+        <div><small>Today's LinkedIn Feed</small><strong id="time">00m 00s</strong></div>
+        <div><small>Tiger Encounters</small><strong id="encounters">0</strong></div>
+      </section>
+
+      <section class="settings">
+        <div class="section-title">Tiger controls</div>
+        <div class="row"><span>Feed protection</span><b id="protection">ON</b></div>
+        <div class="row"><span>First warning</span><b>2 min</b></div>
+        <div class="row"><span>Tiger arrival</span><b>3 min</b></div>
+        <div class="row"><span>Escalation</span><b>Every 2 min</b></div>
+        <label class="row roar-row" for="roar">
+          <span><span class="speaker">🔊</span> Tiger Roar <em>socially acceptable volume</em></span>
+          <input id="roar" type="checkbox" />
+          <i></i>
+        </label>
+      </section>
+
+      <footer>Everything stays on this device. The tiger is terrible at analytics.</footer>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
