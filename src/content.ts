@@ -71,7 +71,7 @@ async function tick(): Promise<void> {
     if (current.stage === "PAWS") {
       ensureUI().showPaws();
     } else if (current.stage !== "NORMAL") {
-      ensureUI().showTiger(current, randomHeadline(current.stage), randomMessage());
+      ensureUI().showTiger(current, randomHeadline(current.stage), randomMessage(current.stage));
       if (settings.roarEnabled) roar.play(current.intensity, settings.roarVolume);
       await flushUsage(1);
     }

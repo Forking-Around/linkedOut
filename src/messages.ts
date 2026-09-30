@@ -1,25 +1,38 @@
 import type { TigerStage } from "./shared/types";
 
-export const TIGER_MESSAGES = [
-  "Another promotion post won't fix your career.",
-  "Your network will survive without you.",
-  "Someone just became a CEO at 21. You really don't need the details.",
-  "You have exceeded your recommended dose of ‘I'm humbled.’",
-  "Breaking news: someone is thrilled to announce something.",
-  "You don't need another productivity carousel.",
-  "Congratulations! You've networked with absolutely nobody.",
-  "The tiger reviewed your screen time. The findings are concerning.",
-  "LinkedIn isn't going anywhere. Your evening is.",
-  "A founder just reinvented email. You may safely look away.",
-  "Plot twist: the secret to success was closing this tab.",
-  "That ‘quick feed check’ has developed a business strategy.",
-  "Your next opportunity is probably not under another selfie.",
-  "Someone used ‘synergy’ unironically. Save yourself.",
-  "The algorithm has nothing new. It just changed the headshot.",
-  "No one has ever found inner peace in the comments section.",
-  "You came here for one message. Remember that message?",
-  "This feed is 40% promotions and 60% people thanking their mentors."
-] as const;
+export const TIGER_MESSAGES: Record<Exclude<TigerStage, "NORMAL" | "PAWS">, readonly string[]> = {
+  TIGER_LEVEL_1: [
+    "Hi. Tiny question. Why are we still here?",
+    "I walked through actual snow for this feed check.",
+    "You said ‘two minutes.’ I have stripes, not amnesia.",
+    "One more carousel and I start eating the bullet points.",
+    "That was the fourth person who is ‘beyond excited.’"
+  ],
+  TIGER_LEVEL_2: [
+    "I crossed Siberia. You crossed absolutely nothing. Close the tab.",
+    "Someone just became CEO of a company with three employees.",
+    "Breaking: a man in a blazer learned resilience at an airport.",
+    "Your network will survive without your silent scrolling.",
+    "Another promotion post won't promote you. I checked."
+  ],
+  TIGER_LEVEL_3: [
+    "WE TALKED ABOUT THIS. I even brought my serious tiger.",
+    "Congratulations! You have networked with zero humans.",
+    "The next post is a PDF carousel. Save yourself.",
+    "Someone woke up at 4 AM. You do not need the full timeline.",
+    "I am one ‘thoughts?’ away from sitting on the router."
+  ],
+  TIGER_MAX: [
+    "Everyone got promoted. Everyone raised $10M. Everyone is humbled. GO.",
+    "I now live here. This feed belongs to the tiger.",
+    "The algorithm called. Even it thinks this is getting weird.",
+    "Your evening has filed a missing-person report.",
+    "LinkedIn has begun showing posts you already ignored. We are in the endgame.",
+    "Close the tab before somebody announces a podcast.",
+    "This is no longer networking. This is digital birdwatching for job titles.",
+    "You have unlocked LinkedIn Premium Regret. Benefits include regret."
+  ]
+};
 
 const HEADLINES: Record<Exclude<TigerStage, "NORMAL" | "PAWS">, string[]> = {
   TIGER_LEVEL_1: ["🐯 BRO.", "A SMALL INTERVENTION."],
@@ -28,8 +41,9 @@ const HEADLINES: Record<Exclude<TigerStage, "NORMAL" | "PAWS">, string[]> = {
   TIGER_MAX: ["STOP.", "CLOSE LINKEDIN.", "THIS IS BETWEEN YOU AND THE TIGER."]
 };
 
-export function randomMessage(): string {
-  return TIGER_MESSAGES[Math.floor(Math.random() * TIGER_MESSAGES.length)] ?? TIGER_MESSAGES[0];
+export function randomMessage(stage: Exclude<TigerStage, "NORMAL" | "PAWS">): string {
+  const options = TIGER_MESSAGES[stage];
+  return options[Math.floor(Math.random() * options.length)] ?? options[0] ?? "The tiger would like a word.";
 }
 
 export function randomHeadline(stage: Exclude<TigerStage, "NORMAL" | "PAWS">): string {
