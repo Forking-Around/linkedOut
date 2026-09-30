@@ -12,6 +12,7 @@ const STYLES = `
   .card.level-3 { width:min(480px,calc(100vw - 32px)); }
   .card.max { right:50%; bottom:50%; width:min(570px,calc(100vw - 32px)); transform:translate(50%,50%); padding:30px; animation:max-enter .55s cubic-bezier(.18,.89,.32,1.18),judgment 1.8s .7s ease-in-out infinite; }
   .tiger-wrap { position:absolute; width:126px; height:126px; right:16px; top:-90px; filter:drop-shadow(0 10px 10px #44200035); }
+  .tiger-wrap img { width:100%; height:100%; object-fit:contain; object-position:center bottom; }
   .level-2 .tiger-wrap { width:150px; height:150px; top:-110px; }
   .level-3 .tiger-wrap,.max .tiger-wrap { width:180px; height:180px; top:-135px; }
   .eyebrow { color:#93520e; text-transform:uppercase; letter-spacing:.16em; font-size:11px; font-weight:850; }
@@ -33,28 +34,15 @@ const STYLES = `
   @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important; } }
 `;
 
-function tigerSvg(mood: TigerMood): string {
-  const angry = mood === "angry" || mood === "done_with_you";
-  const done = mood === "done_with_you";
-  const brow = angry
-    ? '<path d="M31 48 48 53M89 48 72 53" stroke="#24180d" stroke-width="5" stroke-linecap="round"/>'
-    : '<path d="M32 51q9-7 17 0M71 51q9-7 17 0" stroke="#24180d" stroke-width="4" fill="none" stroke-linecap="round"/>';
-  const mouth = done
-    ? '<path d="M48 83h24" stroke="#24180d" stroke-width="5" stroke-linecap="round"/>'
-    : '<path d="M48 80q12 12 24 0" stroke="#24180d" stroke-width="4" fill="none" stroke-linecap="round"/>';
-
-  return `<svg viewBox="0 0 120 120" role="img" aria-label="A ${mood.replaceAll("_", " ")} cartoon tiger">
-    <path d="M24 35 14 8q24 4 31 19M96 35l10-27Q82 12 75 27" fill="#f48a22" stroke="#24180d" stroke-width="5" stroke-linejoin="round"/>
-    <path d="m23 23-4-9 11 5m67 4 4-9-11 5" stroke="#ffe4ad" stroke-width="5" stroke-linecap="round"/>
-    <path d="M60 18c29 0 47 20 44 51-2 27-19 42-44 42S18 96 16 69C13 38 31 18 60 18Z" fill="#f48a22" stroke="#24180d" stroke-width="5"/>
-    <path d="M42 23 33 38m45-15 9 15M59 20v18M23 52l17 5m57-5-17 5" stroke="#24180d" stroke-width="5" stroke-linecap="round"/>
-    ${brow}
-    <circle cx="42" cy="60" r="5" fill="#24180d"/><circle cx="78" cy="60" r="5" fill="#24180d"/>
-    <path d="M38 78q22-17 44 0v13q-22 22-44 0Z" fill="#fff1d3"/>
-    <path d="m54 76 6 6 6-6Z" fill="#24180d" stroke="#24180d" stroke-width="3" stroke-linejoin="round"/>
-    ${mouth}
-    <path d="M32 76 7 71m26 13L8 88m80-12 25-5M87 84l25 4" stroke="#24180d" stroke-width="3" stroke-linecap="round"/>
-  </svg>`;
+function tigerAsset(mood: TigerMood): string {
+  const filename: Record<TigerMood, string> = {
+    watching: "tiger-cute.png",
+    concerned: "tiger-cute.png",
+    annoyed: "tiger-annoyed.png",
+    angry: "tiger-angry.png",
+    done_with_you: "tiger-max.png"
+  };
+  return chrome.runtime.getURL(`tigers/${filename[mood]}`);
 }
 
 export class TigerUI {
@@ -95,7 +83,7 @@ export class TigerUI {
     card.setAttribute("aria-live", "assertive");
     card.setAttribute("aria-label", "LinkedOut tiger intervention");
     card.innerHTML = `
-      <div class="tiger-wrap">${tigerSvg(snapshot.mood)}</div>
+      <div class="tiger-wrap"><img src="${tigerAsset(snapshot.mood)}" alt="A photorealistic ${snapshot.mood.replaceAll("_", " ")} tiger" /></div>
       <div class="eyebrow">LinkedOut intervention</div>
       <h2>${headline}</h2>
       <p>${message}</p>

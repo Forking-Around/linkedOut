@@ -116,7 +116,7 @@ The codebase is deliberately boring in the best way:
 - Vanilla TypeScript, HTML, and CSS
 - a pure, unit-tested escalation engine
 - one lightweight content-script timer
-- an isolated Shadow DOM tiger UI
+- an isolated Shadow DOM tiger UI with original photorealistic tiger assets
 - no framework, backend, authentication, AI, or startup pitch deck
 
 ## Privacy

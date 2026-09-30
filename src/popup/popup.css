@@ -15,7 +15,7 @@ h1 span { display:inline-block; transform:rotate(5deg); }
 .master input:focus-visible + span,.roar-row input:focus-visible + i { outline:3px solid #0a66c2; outline-offset:2px; }
 .status-card { position:relative; overflow:hidden; min-height:132px; display:flex; align-items:center; padding:20px; border:2px solid #172019; border-radius:24px; color:#fff8e9; background:linear-gradient(135deg,#182f26,#0d1d16); box-shadow:5px 5px 0 #172019; }
 .sun { position:absolute; width:95px; height:95px; right:-20px; top:-25px; border-radius:50%; background:#f2b54b; box-shadow:0 0 0 12px #f2b54b20; }
-.tiger { position:relative; z-index:1; font-size:66px; transform:rotate(-5deg); filter:drop-shadow(0 8px 5px #0005); }
+.tiger { position:relative; z-index:1; width:88px; height:92px; object-fit:contain; object-position:center bottom; transform:rotate(-3deg); filter:drop-shadow(0 8px 5px #0007); }
 .status-copy { position:relative; z-index:1; display:flex; flex-direction:column; margin-left:12px; }
 .status-copy small { color:#ffc867; font-size:10px; font-weight:850; letter-spacing:.12em; text-transform:uppercase; }
 .status-copy strong { font-size:20px; margin:2px 0; }
