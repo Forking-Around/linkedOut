@@ -29,10 +29,12 @@ const STYLES = `
   .tiny { margin-top:14px; color:#735e42; font-size:11px; }
   .roamer { position:fixed; z-index:2147483645; width:250px; pointer-events:none; filter:drop-shadow(0 18px 18px #0008); }
   .roamer img { display:block; width:100%; aspect-ratio:3/2; object-fit:cover; border:5px solid #fff7df; border-radius:48% 52% 45% 55% / 52% 44% 56% 48%; box-shadow:0 0 0 4px #171b18; }
+  .roamer::after { content:attr(data-quippy); position:absolute; right:-18px; top:-18px; max-width:190px; padding:8px 12px; border:3px solid #171b18; border-radius:16px 16px 16px 4px; color:#171b18; background:#fffaf0; box-shadow:4px 4px 0 #171b18; font:850 13px/1.15 system-ui,sans-serif; transform:rotate(3deg); }
   .roamer.level-1 { left:-165px; bottom:4%; animation:cute-peek 4.2s ease-in-out infinite; }
   .roamer.level-2 { left:-275px; bottom:9%; width:275px; animation:stalk-feed 8s linear infinite; }
   .roamer.level-3 { right:3%; top:16%; width:310px; animation:guard-feed 2.8s ease-in-out infinite alternate; }
   .roamer.max { left:50%; top:5%; width:min(520px,70vw); animation:pounce-feed .75s cubic-bezier(.18,.89,.32,1.25),max-guard 2.2s .8s ease-in-out infinite alternate; }
+  .roamer.level-3::after,.roamer.max::after { font-size:15px; }
   @keyframes paw-walk { 0%{right:-260px;opacity:0} 12%{opacity:.75} 80%{opacity:.75} 100%{right:105vw;opacity:0} }
   @keyframes tiger-enter { from{transform:translateX(130%) rotate(5deg)} to{transform:none} }
   @keyframes max-enter { from{transform:translate(160%,50%) rotate(4deg)} to{transform:translate(50%,50%)} }
@@ -49,9 +51,9 @@ function tigerAsset(mood: TigerMood): string {
   const filename: Record<TigerMood, string> = {
     watching: "siberian-cute.webp",
     concerned: "siberian-cute.webp",
-    annoyed: "bengal-angry.webp",
-    angry: "bengal-angry.webp",
-    done_with_you: "bengal-angry.webp"
+    annoyed: "tiger-aggressive.webp",
+    angry: "tiger-aggressive.webp",
+    done_with_you: "tiger-aggressive.webp"
   };
   return chrome.runtime.getURL(`tigers/${filename[mood]}`);
 }
@@ -96,6 +98,12 @@ export class TigerUI {
     const roamer = document.createElement("div");
     roamer.className = `roamer ${className}`;
     roamer.setAttribute("aria-hidden", "true");
+    roamer.dataset.quippy = {
+      "level-1": "Just checking in.",
+      "level-2": "Oh. We're still doing this?",
+      "level-3": "Scroll. I dare you.",
+      max: "I cleared my afternoon."
+    }[className] ?? "Bro.";
     roamer.innerHTML = `<img src="${tigerAsset(snapshot.mood)}" alt="" />`;
     card.innerHTML = `
       <div class="tiger-wrap"><img src="${tigerAsset(snapshot.mood)}" alt="A photorealistic ${snapshot.mood.replaceAll("_", " ")} tiger" /></div>

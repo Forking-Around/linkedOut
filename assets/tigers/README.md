@@ -2,6 +2,11 @@
 
 LinkedOut uses real wildlife photographs rather than generated tiger artwork.
 
+| Asset | Used for | Status |
+| --- | --- | --- |
+| `siberian-cute.webp` | The first, friendly intervention | Ready |
+| `tiger-aggressive.webp` | Annoyed, angry, and maximum interventions | Ready |
+
 ## Siberian tiger
 
 - File: `siberian-cute.webp`
@@ -10,13 +15,10 @@ LinkedOut uses real wildlife photographs rather than generated tiger artwork.
 - License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 - Changes: resized, center-cropped, and re-encoded as WebP
 
-## Stalking tiger
+## Aggressive tiger
 
-- File: `bengal-angry.webp`
-- Source: [Hunting tiger.JPG](https://commons.wikimedia.org/wiki/File:Hunting_tiger.JPG)
-- Photographer: Brocken Inaglory
-- License: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- File: `tiger-aggressive.webp`
+- Source: [Panthera tigris altaica 28 - Buffalo Zoo (1).jpg](https://commons.wikimedia.org/wiki/File:Panthera_tigris_altaica_28_-_Buffalo_Zoo_(1).jpg)
+- Photographer: Dave Pape
+- License: Public domain
 - Changes: resized, center-cropped, and re-encoded as WebP
-
-The modified `bengal-angry.webp` asset is distributed under CC BY-SA 3.0. The
-license does not apply to the rest of the LinkedOut source code.
