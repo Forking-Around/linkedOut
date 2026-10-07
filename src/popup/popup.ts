@@ -1,6 +1,7 @@
 import { getEscalationSnapshot } from "../state/escalation";
 import { getStoredState, saveSettings } from "../storage";
 import type { TigerStage } from "../shared/types";
+import { TIGER_PORTRAITS } from "../shared/tiger-portraits";
 
 const STATUS: Record<TigerStage, [string, string]> = {
   NORMAL: ["😴 Sleeping", "The jungle is suspiciously quiet."],
@@ -28,6 +29,11 @@ function render(state: Awaited<ReturnType<typeof getStoredState>>): void {
   const [label, detail] = STATUS[snapshot.stage];
   const enabled = byId<HTMLInputElement>("enabled");
   const roar = byId<HTMLInputElement>("roar");
+  const portrait = TIGER_PORTRAITS[snapshot.mood];
+  const image = byId<HTMLImageElement>("tiger-portrait");
+  image.src = chrome.runtime.getURL(`tigers/${portrait.filename}`);
+  image.alt = portrait.alt;
+  image.style.objectPosition = portrait.position;
 
   byId("status").textContent = state.settings.enabled ? label : "😴 Off duty";
   byId("status-detail").textContent = state.settings.enabled ? detail : "Union-mandated tiger break.";

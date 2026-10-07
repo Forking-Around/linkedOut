@@ -1,5 +1,5 @@
 import type { EscalationSnapshot } from "../state/escalation";
-import type { TigerMood } from "../shared/types";
+import { TIGER_PORTRAITS } from "../shared/tiger-portraits";
 
 const STYLES = `
   :host { all: initial; color-scheme: light; }
@@ -12,7 +12,7 @@ const STYLES = `
   .card.level-3 { width:min(480px,calc(100vw - 32px)); }
   .card.max { right:50%; bottom:50%; width:min(570px,calc(100vw - 32px)); transform:translate(50%,50%); padding:30px; animation:max-enter .55s cubic-bezier(.18,.89,.32,1.18),judgment 1.8s .7s ease-in-out infinite; }
   .tiger-wrap { position:absolute; overflow:hidden; width:126px; height:126px; right:16px; top:-90px; border:4px solid #171b18; border-radius:50%; background:#172019; box-shadow:0 10px 24px #0005; }
-  .tiger-wrap img { width:100%; height:100%; object-fit:cover; object-position:center; transform:scale(1.15); }
+  .tiger-wrap img { width:100%; height:100%; object-fit:cover; object-position:var(--portrait-position,center); }
   .level-2 .tiger-wrap { width:150px; height:150px; top:-110px; }
   .level-3 .tiger-wrap,.max .tiger-wrap { width:180px; height:180px; top:-135px; }
   .eyebrow { color:#93520e; text-transform:uppercase; letter-spacing:.16em; font-size:11px; font-weight:850; }
@@ -28,7 +28,7 @@ const STYLES = `
   .cook { color:#172019; background:transparent; }
   .tiny { margin-top:14px; color:#735e42; font-size:11px; }
   .roamer { position:fixed; z-index:2147483645; width:250px; pointer-events:none; filter:drop-shadow(0 18px 18px #0008); }
-  .roamer img { display:block; width:100%; aspect-ratio:3/2; object-fit:cover; border:5px solid #fff7df; border-radius:48% 52% 45% 55% / 52% 44% 56% 48%; box-shadow:0 0 0 4px #171b18; }
+  .roamer img { display:block; width:100%; aspect-ratio:3/2; object-fit:cover; object-position:var(--portrait-position,center); border:5px solid #fff7df; border-radius:48% 52% 45% 55% / 52% 44% 56% 48%; box-shadow:0 0 0 4px #171b18; }
   .roamer::after { content:attr(data-quippy); position:absolute; right:-18px; top:-18px; max-width:190px; padding:8px 12px; border:3px solid #171b18; border-radius:16px 16px 16px 4px; color:#171b18; background:#fffaf0; box-shadow:4px 4px 0 #171b18; font:850 13px/1.15 system-ui,sans-serif; transform:rotate(3deg); }
   .roamer.level-1 { left:-165px; bottom:4%; animation:cute-peek 4.2s ease-in-out infinite; }
   .roamer.level-2 { left:-275px; bottom:9%; width:275px; animation:stalk-feed 8s linear infinite; }
@@ -46,17 +46,6 @@ const STYLES = `
   @keyframes max-guard { from{transform:translate(-50%,0) rotate(-2deg) scale(1)} to{transform:translate(-50%,8px) rotate(2deg) scale(1.04)} }
   @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important; } }
 `;
-
-function tigerAsset(mood: TigerMood): string {
-  const filename: Record<TigerMood, string> = {
-    watching: "siberian-cute.webp",
-    concerned: "siberian-cute.webp",
-    annoyed: "tiger-aggressive.webp",
-    angry: "tiger-aggressive.webp",
-    done_with_you: "tiger-aggressive.webp"
-  };
-  return chrome.runtime.getURL(`tigers/${filename[mood]}`);
-}
 
 export class TigerUI {
   readonly host = document.createElement("div");
@@ -84,6 +73,8 @@ export class TigerUI {
 
   showTiger(snapshot: EscalationSnapshot, headline: string, message: string): void {
     this.dismiss();
+    const portrait = TIGER_PORTRAITS[snapshot.mood];
+    const assetURL = chrome.runtime.getURL(`tigers/${portrait.filename}`);
     this.veil = document.createElement("div");
     this.veil.className = "veil";
     this.veil.style.setProperty("--dim", String(Math.max(0, (snapshot.intensity - 0.45) * 0.24)));
@@ -92,11 +83,13 @@ export class TigerUI {
     const card = document.createElement("section");
     const className = snapshot.stage === "TIGER_MAX" ? "max" : `level-${Math.min(3, snapshot.triggerIndex - 1)}`;
     card.className = `card ${className}`;
+    card.style.setProperty("--portrait-position", portrait.position);
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-live", "assertive");
     card.setAttribute("aria-label", "LinkedOut tiger intervention");
     const roamer = document.createElement("div");
     roamer.className = `roamer ${className}`;
+    roamer.style.setProperty("--portrait-position", portrait.position);
     roamer.setAttribute("aria-hidden", "true");
     roamer.dataset.quippy = {
       "level-1": "Just checking in.",
@@ -104,9 +97,9 @@ export class TigerUI {
       "level-3": "Scroll. I dare you.",
       max: "I cleared my afternoon."
     }[className] ?? "Bro.";
-    roamer.innerHTML = `<img src="${tigerAsset(snapshot.mood)}" alt="" />`;
+    roamer.innerHTML = `<img src="${assetURL}" alt="" />`;
     card.innerHTML = `
-      <div class="tiger-wrap"><img src="${tigerAsset(snapshot.mood)}" alt="A photorealistic ${snapshot.mood.replaceAll("_", " ")} tiger" /></div>
+      <div class="tiger-wrap"><img src="${assetURL}" alt="${portrait.alt}" /></div>
       <div class="eyebrow">LinkedOut intervention</div>
       <h2>${headline}</h2>
       <p>${message}</p>
