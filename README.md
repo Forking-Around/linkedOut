@@ -116,7 +116,7 @@ The codebase is deliberately boring in the best way:
 - Vanilla TypeScript, HTML, and CSS
 - a pure, unit-tested escalation engine
 - one lightweight content-script timer
-- an isolated Shadow DOM tiger UI with real, openly licensed wildlife photos
+- an isolated Shadow DOM tiger UI with real wildlife photos
 - no framework, backend, authentication, AI, or startup pitch deck
 
 ## Privacy
@@ -132,6 +132,8 @@ Nothing leaves your device. LinkedOut has no backend, accounts, analytics, telem
 LinkedOut respects `prefers-reduced-motion`. The tiger peeks, stalks, guards, and pounces using lightweight CSS animation. The roar is off by default, deliberately quiet when enabled, and procedurally generated—no mysterious jungle MP3 following you around the internet.
 
 Tiger photograph sources and licenses are documented in [`assets/tigers/README.md`](assets/tigers/README.md).
+
+The popup uses a curious close-up tiger, the 3-minute check-in uses a round snow tiger, and the 5-minute reminder uses a nose-boop close-up. At 7 minutes and beyond, the original snarling tiger returns. All photos are bundled locally; CSS animates their frames and positions, with reduced-motion support.
 
 ## FAQ
 

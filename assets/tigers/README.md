@@ -4,8 +4,20 @@ LinkedOut uses real wildlife photographs rather than generated tiger artwork.
 
 | Asset | Used for | Status |
 | --- | --- | --- |
-| `siberian-cute.webp` | The first, friendly intervention | Ready |
-| `tiger-aggressive.webp` | Annoyed, angry, and maximum interventions | Ready |
+| `tiger-curious.png` | Popup while sleeping or off duty | User supplied |
+| `tiger-snow.jpg` | Approaching popup and first friendly intervention at 3 minutes | User supplied |
+| `tiger-boop.jpg` | Second intervention at 5 minutes | User supplied |
+| `tiger-aggressive.webp` | Angry and maximum interventions at 7 minutes and beyond | Ready |
+| `siberian-cute.webp` | Previous friendly photo, retained as an unused asset | Ready |
+
+## User-supplied tiger photos
+
+- `tiger-curious.png`: uploaded as `1000093087.png`.
+- `tiger-snow.jpg`: uploaded as `1000093389.jpg`.
+- `tiger-boop.jpg`: uploaded as `1000093086.jpg`.
+- The uploaded image bytes are preserved. CSS `object-fit` and image-specific `object-position` frame the portraits in the popup, intervention cards, and moving tiger frames.
+- Photographer and license information were not provided for these three uploads; they are not covered by the CC0/public-domain credits below.
+- All photos ship inside the extension. No remote image requests are made.
 
 ## Siberian tiger
 
