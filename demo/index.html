@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>LinkedOut demo feed</title>
+<style>
+body{margin:0;background:#f4f2ee;font:14px/1.45 system-ui;color:#222}nav{position:sticky;top:0;background:#fff;height:52px;border-bottom:1px solid #ddd;z-index:9;display:flex;align-items:center;gap:8px;padding:0 24px}
+nav b{color:#0a66c2;font-size:20px;margin-right:16px}nav button{padding:6px 10px;cursor:pointer}
+.grid{display:grid;grid-template-columns:225px 555px 300px;gap:24px;justify-content:center;padding:24px}
+.box,article{background:#fff;border:1px solid #ddd;border-radius:8px;padding:14px;margin-bottom:10px}.box{height:220px}
+.who{display:flex;gap:10px;align-items:center}.av{width:48px;height:48px;border-radius:50%}.who small{color:#666;display:block}
+.pic{height:260px;margin:12px -14px;display:grid;place-items:center;color:#fff;font-size:44px}.act{display:flex;justify-content:space-around;border-top:1px solid #eee;padding-top:10px;color:#666;font-weight:600}
+</style>
+<nav><b>FakedIn</b><span id="controls"></span></nav>
+<div class="grid"><aside><div class="box">Your profile</div></aside><main id="feed"></main><aside><div class="box">News</div></aside></div>
+<script src="../dist/demo.js"></script></html>

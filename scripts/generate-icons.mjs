@@ -1,73 +1,16 @@
-import { deflateSync } from "node:zlib";
-import { mkdir, writeFile } from "node:fs/promises";
+// Renders assets/icons/icon.svg to the PNG sizes Chrome wants. CHROME overrides the browser path.
+import { readFile, writeFile } from "node:fs/promises";
+import puppeteer from "puppeteer-core";
 
-const palette = {
-  ".": [0, 0, 0, 0],
-  "g": [23, 48, 39, 255],
-  "o": [244, 138, 34, 255],
-  "d": [32, 22, 13, 255],
-  "c": [255, 240, 207, 255]
-};
-
-const pixels = [
-  "gggggggggggggggg",
-  "gggggggggggggggg",
-  "goddggggggggddog",
-  "goodogggggodoog",
-  "godoooooooooodog",
-  "gooodoodoodooog",
-  "goooooooooooooog",
-  "goooodoooooodoog",
-  "gooodooooooodoog",
-  "goooooooooooooog",
-  "goooccccccooooog",
-  "goocccddccccooog",
-  "goooccccccooooog",
-  "gooooccddcooooog",
-  "gggooooooooooggg",
-  "gggggggggggggggg"
-];
-
-function crc32(buffer) {
-  let crc = 0xffffffff;
-  for (const byte of buffer) {
-    crc ^= byte;
-    for (let bit = 0; bit < 8; bit += 1) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+const svg = await readFile("assets/icons/icon.svg", "utf8");
+// At 16px the stripes and mouth blur into mud, so that size gets fewer, bigger marks.
+const TINY = ".fine{display:none}.tiny{display:inline}.eye{r:10px;cy:60px}";
+const browser = await puppeteer.launch({ headless: true, executablePath: process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
+try {
+  const page = await browser.newPage();
+  for (const size of [16, 32, 48, 128]) {
+    await page.setViewport({ width: size, height: size, deviceScaleFactor: 1 });
+    await page.setContent(`<style>body{margin:0}svg{display:block;width:${size}px;height:${size}px}${size === 16 ? TINY : ""}</style>${svg}`);
+    await writeFile(`assets/icons/icon-${size}.png`, await page.screenshot({ omitBackground: true }));
   }
-  return (crc ^ 0xffffffff) >>> 0;
-}
-
-function chunk(type, data) {
-  const name = Buffer.from(type);
-  const length = Buffer.alloc(4);
-  length.writeUInt32BE(data.length);
-  const checksum = Buffer.alloc(4);
-  checksum.writeUInt32BE(crc32(Buffer.concat([name, data])));
-  return Buffer.concat([length, name, data, checksum]);
-}
-
-function png(size) {
-  const rows = [];
-  for (let y = 0; y < size; y += 1) {
-    const row = [0];
-    for (let x = 0; x < size; x += 1) {
-      const source = pixels[Math.floor((y / size) * 16)]?.[Math.floor((x / size) * 16)] ?? ".";
-      row.push(...(palette[source] ?? palette["."]));
-    }
-    rows.push(Buffer.from(row));
-  }
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(size, 0);
-  header.writeUInt32BE(size, 4);
-  header[8] = 8;
-  header[9] = 6;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk("IHDR", header),
-    chunk("IDAT", deflateSync(Buffer.concat(rows))),
-    chunk("IEND", Buffer.alloc(0))
-  ]);
-}
-
-await mkdir("assets/icons", { recursive: true });
-await Promise.all([16, 32, 48, 128].map((size) => writeFile(`assets/icons/icon-${size}.png`, png(size))));
+} finally { await browser.close(); }

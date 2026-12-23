@@ -1,182 +1,72 @@
 # LinkedOut 🐯
 
-### Because apparently we need a tiger to stop scrolling LinkedIn.
+**A very fat tiger asks you to stop scrolling LinkedIn. Then he stops asking.**
 
-You opened LinkedIn to reply to one message.
+You opened LinkedIn to reply to one message. That was a while ago. After one minute on the feed, a small-hearted, large-bellied tiger waddles in and politely suggests lunch. Ignore him and he comes back every minute, less politely.
 
-Then you checked the feed.
+## The six acts
 
-Then someone got promoted.
+| Minute | Mood | What he does |
+| --- | --- | --- |
+| 1 | Adorable | Waddles in, waves, asks if you have a snack |
+| 2 | Needy | Climbs on a post, falls off it, stays on the floor |
+| 3 | Unimpressed | Taps his watch and slowly pushes posts off the edge, maintaining eye contact |
+| 4 | Hungry | Learns it's called a feed. Eats it. Gets fatter |
+| 5 | Furious | Roars, claws the screen, needs a short sit |
+| 6 | Seated | Falls from the sky onto your screen, counts down 10 seconds, drags the tab shut |
 
-Someone launched a startup.
+Stop him at minute 6 and he climbs back up and does it again a minute later. He has nowhere to be.
 
-Someone raised $14 million.
+You can poke the belly at any time. He has opinions about it.
 
-Someone woke up at 4 AM and learned seven life lessons before breakfast.
+## House rules
 
-And somehow…
+- **Only the feed counts.** Jobs, messages and profiles are safe. He respects paperwork.
+- **The clock pauses** when the tab is hidden or unfocused, or after 45 seconds without input.
+- **He calms down.** After a one-minute grudge, he forgets one second of scrolling for every second you're away.
+- **Escape always dismisses him.** At minute 6, Escape or the stay button also stops the countdown.
+- **He won't close the tab on unfinished text.** If he finds some in a post, comment or message box, he waits, with remarks.
+- **The leave button closes the tab.** So does he, eventually.
+- **No posts are harmed.** They only look eaten. Nothing on LinkedIn is really changed.
 
-**everyone is humbled.**
+The popup has an on/off switch, sound (off by default) with volume, and a pace setting for how quickly he loses patience.
 
-You've been scrolling for 9 minutes.
+If your system asks for reduced motion, he honours `prefers-reduced-motion`. He was looking for an excuse to move less.
 
-LinkedOut fixes this.
+## Install
 
-Not with productivity advice.
+The tiger has not done his Chrome Web Store paperwork. He sat on it.
 
-Not with another screen-time chart.
-
-Not with AI.
-
-**With a tiger.**
-
-## How it works
-
-**0 minutes**
-
-🙂 Scroll away.
-
-**2 minutes**
-
-🐾
-
-Wait.
-
-Were those paw prints?
-
-**3 minutes**
-
-🐯
-
-Oh no.
-
-**5 minutes**
-
-🐯😠
-
-He's back.
-
-**7 minutes**
-
-🐯💢
-
-You were warned.
-
-**9 minutes**
-
-🐯
-
-The tiger is now questioning your life choices.
-
-**11 minutes**
-
-💀
-
-At this point, this is between you and the tiger.
-
-LinkedOut counts only active feed consumption. The clock pauses when the tab is hidden, the window loses focus, you go idle, or you navigate to Jobs, Messages, Profiles, Notifications, Search, or Settings. The tiger has boundaries.
-
-## Why?
-
-Because apparently this:
-
-> "You've spent 5 minutes on LinkedIn."
-
-is easy to ignore.
-
-But this:
-
-> 🐯 ROARRRRRR
-
-might work.
-
-## Install locally
-
-The tiger has not yet completed Chrome Web Store paperwork. Apparently there are forms.
-
-1. Install dependencies with `npm install`.
-2. Build with `npm run build`.
-3. Open `chrome://extensions`.
-4. Turn on **Developer mode**.
-5. Choose **Load unpacked** and select the generated `dist` folder.
-6. Open the LinkedIn feed and make one questionable decision after another.
+1. `npm install`
+2. `npm run build`
+3. Open `chrome://extensions` and turn on **Developer mode**
+4. Click **Load unpacked** and choose the `dist` folder
+5. Open the LinkedIn feed and wait one minute
 
 ## Development
 
 ```bash
-npm install
-npm run check
-npm test
-npm run build
+npm run check   # types
+npm test        # unit tests
+npm run demo    # opens a fake feed with a button for each minute
 ```
 
-The codebase is deliberately boring in the best way:
+The demo and the extension both build into `dist`, so run `npm run build` again before reloading the extension.
 
-- Manifest V3
-- Vanilla TypeScript, HTML, and CSS
-- a pure, unit-tested escalation engine
-- one lightweight content-script timer
-- an isolated Shadow DOM tiger UI with real, openly licensed wildlife photos
-- no framework, backend, authentication, AI, or startup pitch deck
+The tiger is hand-drawn SVG and his noises are synthesised in code, so there are no photos or audio files. Everything he says is in [`src/lines.ts`](src/lines.ts).
 
 ## Privacy
 
-Your embarrassing LinkedIn scrolling habits stay between:
+All data stays in your browser: your settings, today's feed time and how cross he is. No tracking, no accounts, no server. The extension asks for the `storage` permission and access to `www.linkedin.com`, and nothing else.
 
-**you, your browser, and the tiger.**
-
-Nothing leaves your device. LinkedOut has no backend, accounts, analytics, telemetry, post collection, profile collection, or browsing-history uploads. Settings and daily usage totals live in `chrome.storage.local`.
-
-## Accessibility
-
-LinkedOut respects `prefers-reduced-motion`. The tiger peeks, stalks, guards, and pounces using lightweight CSS animation. The roar is off by default, deliberately quiet when enabled, and procedurally generated—no mysterious jungle MP3 following you around the internet.
-
-Tiger photograph sources and licenses are documented in [`assets/tigers/README.md`](assets/tigers/README.md).
+He knows how long you scrolled. He won't tell anyone. He only knows a pigeon.
 
 ## FAQ
 
-### Is this scientifically proven?
+**Will this improve my career?** He believes so. He also believes the cursor is cheese.
 
-Absolutely not.
+**Is he okay?** He's magnificent.
 
-### Will this improve my career?
+## License
 
-Probably not.
-
-But neither will reading your 47th "I'm thrilled to announce" post.
-
-### Can I disable the roar?
-
-Yes.
-
-We also have jobs.
-
-### Why a tiger?
-
-Why not?
-
-### Can the tiger actually close LinkedIn?
-
-Only when you press **I'm Leaving 🫡**.
-
-Consent matters.
-
-Even to tigers.
-
-## Contributing
-
-Bug reports are welcome. Tiger psychology opinions will be reviewed by the tiger.
-
-Please keep the product focused:
-
-**Scroll → 🐾 → Tiger → Ignore → Angrier Tiger → Eventually close LinkedIn.**
-
-If your pull request needs Kubernetes, it has gone terribly wrong.
-
-## One rule.
-
-**Scroll responsibly.**
-
-Or don't.
-
-🐯 **The tiger will find you.**
+[MIT](LICENSE)
