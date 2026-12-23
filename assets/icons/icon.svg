@@ -1,11 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect x="4" y="4" width="120" height="120" rx="30" fill="#173027" stroke="#182019" stroke-width="8"/>
-  <path d="M28 48 21 21q21 4 29 18m50 9 7-27Q86 25 78 39" fill="#f48a22" stroke="#20160d" stroke-width="7" stroke-linejoin="round"/>
-  <path d="M64 27c30 0 48 20 45 52-2 27-20 40-45 40S21 106 19 79C16 47 34 27 64 27Z" fill="#f48a22" stroke="#20160d" stroke-width="7"/>
-  <path d="M45 31 36 47m56-16 9 16M64 28v18M27 62l18 5m56-5-18 5" stroke="#20160d" stroke-width="6" stroke-linecap="round"/>
-  <path d="m36 60 16 5m40-5-16 5" stroke="#20160d" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="47" cy="72" r="5" fill="#20160d"/><circle cx="81" cy="72" r="5" fill="#20160d"/>
-  <path d="M43 88q21-16 42 0v11q-21 21-42 0Z" fill="#fff0cf"/>
-  <path d="m58 87 6 6 6-6Z" fill="#20160d"/>
-  <path d="M53 101h22" stroke="#20160d" stroke-width="5" stroke-linecap="round"/>
+  <g stroke="#2b1a10" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="28" cy="31" r="17" fill="#fb9a2f"/>
+    <circle cx="100" cy="31" r="17" fill="#fb9a2f"/>
+    <path d="M64 15c30 0 46 18 50 39 10 8 11 22 9 34-4 22-28 33-59 33S9 110 5 88c-2-12-1-26 9-34 4-21 20-39 50-39Z" fill="#fb9a2f"/>
+  </g>
+  <g class="fine" fill="#ff8fa3"><circle cx="27" cy="31" r="7"/><circle cx="101" cy="31" r="7"/></g>
+  <path d="M64 77c10-10 38-8 40 11 2 18-19 27-40 27S22 106 24 88c2-19 30-21 40-11Z" fill="#fff2d9"/>
+  <g fill="none" stroke="#2b1a10" stroke-linecap="round">
+    <path class="fine" d="M64 19v19M46 22l4 13M82 22l-4 13" stroke-width="9"/>
+    <path class="tiny" d="M52 20v15M76 20v15" stroke-width="8" display="none"/>
+    <path d="M11 68l12 3M117 68l-12 3" stroke-width="8"/>
+    <path class="fine" d="M64 88v5M50 97q7 8 14-2 7 10 14 2" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+  <circle class="eye" cx="41" cy="59" r="9" fill="#2b1a10"/>
+  <circle class="eye" cx="87" cy="59" r="9" fill="#2b1a10"/>
+  <circle class="fine" cx="44" cy="56" r="3" fill="#fff"/>
+  <circle class="fine" cx="90" cy="56" r="3" fill="#fff"/>
+  <g class="fine" fill="#ff8fa3"><ellipse cx="27" cy="81" rx="10" ry="7"/><ellipse cx="101" cy="81" rx="10" ry="7"/></g>
+  <path d="M53 76h22q0 11-11 13-11-2-11-13Z" fill="#2b1a10" stroke="#2b1a10" stroke-width="3" stroke-linejoin="round"/>
 </svg>
