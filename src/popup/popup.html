@@ -7,48 +7,58 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <main>
-      <header>
-        <div>
-          <div class="kicker">Your feed has a natural predator</div>
-          <h1>LinkedOut <span>🐯</span></h1>
-        </div>
-        <label class="master" title="Feed protection">
-          <input id="enabled" type="checkbox" />
-          <span></span>
+    <header>
+      <h1>LinkedOut</h1>
+      <label class="switch">
+        <span id="enabled-label">On duty</span>
+        <input id="enabled" type="checkbox" role="switch" aria-label="Tiger on duty" />
+      </label>
+    </header>
+
+    <section id="stage" class="stage" data-level="0" aria-label="Tiger">
+      <p class="bubble" aria-live="polite">
+        <strong id="mood"></strong>
+        <span id="line"></span>
+      </p>
+      <button id="tiger" class="tiger" type="button" aria-label="Poke the tiger"></button>
+      <svg id="steak" class="steak" viewBox="0 0 64 48" aria-hidden="true">
+        <path d="M8 26C5 11 20 3 35 6c14 2 24 10 22 21-2 12-13 9-21 13-10 5-25 2-28-14Z" fill="#c8372d" stroke="#2b1a10" stroke-width="4" stroke-linejoin="round" />
+        <path d="M14 25c-1-9 9-14 20-12 9 1 17 6 16 13" fill="none" stroke="#ffd9c4" stroke-width="4" stroke-linecap="round" />
+        <circle cx="25" cy="27" r="6" fill="#fff3e2" stroke="#2b1a10" stroke-width="3" />
+      </svg>
+    </section>
+
+    <section class="rage">
+      <div class="rage-head"><span>Rage</span><span id="next"></span></div>
+      <div id="meter" class="meter" role="meter" aria-label="Rage" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <button id="feed" class="feed" type="button">Throw him a steak</button>
+    </section>
+
+    <dl class="stats">
+      <div><dt>On the feed today</dt><dd id="time">0s</dd></div>
+      <div><dt>Visits today</dt><dd id="visits">0</dd></div>
+    </dl>
+
+    <section class="controls" aria-label="Settings">
+      <div class="row">
+        <label class="switch">
+          <span>Sound</span>
+          <input id="sound" type="checkbox" role="switch" />
         </label>
-      </header>
-
-      <section class="status-card">
-        <div class="sun"></div>
-        <img class="tiger" src="tigers/siberian-cute.webp" alt="A round Siberian tiger in the snow" />
-        <div class="status-copy">
-          <small>Tiger status</small>
-          <strong id="status">😴 Sleeping</strong>
-          <span id="status-detail">The jungle is suspiciously quiet.</span>
+        <input id="volume" type="range" min="0" max="100" step="5" aria-label="Volume" />
+      </div>
+      <fieldset>
+        <legend>He gets angrier every</legend>
+        <div class="pace">
+          <label><input type="radio" name="pace" value="60" /><span>1 min</span></label>
+          <label><input type="radio" name="pace" value="120" /><span>2 min</span></label>
+          <label><input type="radio" name="pace" value="300" /><span>5 min</span></label>
+          <label><input type="radio" name="pace" value="10" /><span>10 s demo</span></label>
         </div>
-      </section>
-
-      <section class="stats" aria-label="Today's LinkedIn feed statistics">
-        <div><small>Today's LinkedIn Feed</small><strong id="time">00m 00s</strong></div>
-        <div><small>Tiger Encounters</small><strong id="encounters">0</strong></div>
-      </section>
-
-      <section class="settings">
-        <div class="section-title">Tiger controls</div>
-        <div class="row"><span>Feed protection</span><b id="protection">ON</b></div>
-        <div class="row"><span>First warning</span><b>2 min</b></div>
-        <div class="row"><span>Tiger arrival</span><b>3 min</b></div>
-        <div class="row"><span>Escalation</span><b>Every 2 min</b></div>
-        <label class="row roar-row" for="roar">
-          <span><span class="speaker">🔊</span> Tiger Roar <em>socially acceptable volume</em></span>
-          <input id="roar" type="checkbox" />
-          <i></i>
-        </label>
-      </section>
-
-      <footer>Everything stays on this device. The tiger is terrible at analytics.</footer>
-    </main>
-    <script type="module" src="popup.js"></script>
+      </fieldset>
+    </section>
+    <script src="popup.js"></script>
   </body>
 </html>
