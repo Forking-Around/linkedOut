@@ -48,6 +48,7 @@ The tiger has not done his Chrome Web Store paperwork. He sat on it.
 ```bash
 npm run check   # types
 npm test        # unit tests
+npm run build:test   # same extension, but he turns up every 10 seconds
 npm run demo    # opens a fake feed with a button for each minute
 ```
 

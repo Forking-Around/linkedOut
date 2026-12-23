@@ -28,6 +28,17 @@ function centre(el: Element, H: number): { x: number; y: number } {
   return { x: r.left + r.width / 2, y: (clamp(r.top, 0, H) + clamp(r.bottom, 0, H)) / 2 };
 }
 
+/** Keeps the front paws on the top edge of the window whatever the rest of him is doing. */
+async function hang(s: Scope): Promise<never> {
+  const { st } = s;
+  let y = 0;
+  for (;;) {
+    await s.hold<number>((done) => { const f = requestAnimationFrame(done); return () => cancelAnimationFrame(f); });
+    y -= (st.part("paw").top + 5) * 0.35;
+    st.turn.style.translate = `0px ${y.toFixed(1)}px`;
+  }
+}
+
 /** He closes the tab. Resolves with "close" only if nothing would be lost. */
 export async function finale(s: Scope, v: Bubble): Promise<Ending> {
   const { st } = s;
@@ -53,7 +64,7 @@ export async function finale(s: Scope, v: Bubble): Promise<Ending> {
       st.ui.prepend(clock);
       for (let n = COUNT_FROM; n > 0; n--) {
         // Keeps to the side his face is not on.
-        clock.style.left = st.part("face").right > st.W * 0.62 ? "20%" : "80%";
+        clock.style.left = st.part("head").right > st.W * 0.62 ? "20%" : "80%";
         digit.textContent = String(n);
         st.play(n > 3 ? "tap" : "thud");
         if (n === 5) v.ask(line(st.level, "countdown"));
@@ -67,28 +78,29 @@ export async function finale(s: Scope, v: Bubble): Promise<Ending> {
   } finally { pacing.cancel(); v.clock = undefined; }
 
   const w = st.w, grip = { x: st.W - w * 0.62, y: w };
+  const hold = new Scope(st, s); // his paws stay on the edge of the window while this lasts
   if (st.reduced) {
     st.place(grip.x, grip.y);
     s.face("right"); s.pose("pull");
     await s.wait(60);
-    st.place(grip.x, grip.y -= st.artTop());
+    st.place(grip.x, grip.y -= st.part("paw").top);
     await s.wait(1500);
   } else {
     st.body.style.rotate = "0deg";
     // Up the side of the window, because that is where the top is.
     await s.walk(st.W - w * 0.55, { rate: 2 });
-    s.face("right"); s.pose("waddle", 2.6);
+    s.face("right"); s.pose("waddle", 1.5); st.shadow(false);
     s.bg(s.tween(st.turn, { rotate: "-90deg" }, { duration: 300 }));
     await s.move(st.W - 2, st.H - w * 0.3, { duration: 420 });
     for (let i = 0; i < 6; i++) s.bg((async () => { await s.wait(i * 210); st.play("waddle"); })());
     await s.move(st.W - 2, w * 0.5, { duration: 1300, easing: "linear" });
-    s.bg(s.tween(st.turn, { rotate: "0deg", scale: "1" }, { duration: 340 }));
+    s.bg(s.tween(st.turn, { rotate: "0deg", scale: "1", translate: "0px 0px" }, { duration: 340 }));
     s.pose("pull");
     await s.leap(grip.x, grip.y, 24);
     st.play("boing"); st.rig.jiggle();
     await s.wait(300);
-    grip.y -= st.artTop() + 4; // paws on the actual edge, wherever the drawing puts them
-    await s.move(grip.x, grip.y, { duration: 200 });
+    s.bg(hang(hold));
+    await s.wait(200);
     // One. Two.
     for (const [deg, slip, word] of [[1.6, 6, "HNNG"], [3.6, 20, "HNNNNG"]] as const) {
       await s.lean(7, 330);
@@ -96,7 +108,7 @@ export async function finale(s: Scope, v: Bubble): Promise<Ending> {
       st.play("grumble");
       s.bg(s.lean(-11, 150));
       s.bg(s.move(grip.x - 14, grip.y + slip * 0.6, { duration: 170, easing: OUT }));
-      s.bg(sfx(s, word, grip.x - w * 0.95, grip.y + 60, 66, "#fff", 800));
+      s.bg(sfx(s, word, st.part("head").left - 60, st.part("head").bottom + 70, 84, "#fff", 800));
       await s.wait(50); // the page is heavy
       await tiltPage(s, deg, slip, 210, OUT);
       st.play("squeak"); st.shake(5, 300);
@@ -114,6 +126,7 @@ export async function finale(s: Scope, v: Bubble): Promise<Ending> {
   if (!st.reduced) {
     s.pose("pull", 1.5);
     await s.wait(300);
+    hold.cancel();
     st.play("grumble");
     s.bg(s.lean(-24, 200));
     s.bg(s.move(grip.x - 40, grip.y + w * 0.35, { duration: 420, easing: IN }));
@@ -122,6 +135,7 @@ export async function finale(s: Scope, v: Bubble): Promise<Ending> {
     await tiltPage(s, 14, st.H * 0.35, 480, IN);
     st.play("thud");
   }
+  hold.cancel();
   if (document.hidden) return "huff";
   draft = findDraft(st.host);
   return draft ? { draft } : "close";
@@ -133,7 +147,7 @@ export async function respectDraft(s: Scope, v: Bubble, field: Element): Promise
   v.settle(); v.hush();
   const r = field.getBoundingClientRect(), x = clamp(r.left + r.width / 2, st.w * 0.55, st.W - st.w * 0.55);
   if (st.reduced) { s.pose("sit"); v.say(line(st.level, "draft")); await s.wait(4000); return; }
-  s.bg(s.tween(st.turn, { rotate: "0deg", scale: "1" }, { duration: 200 })); s.bg(s.lean(0, 200));
+  s.bg(s.tween(st.turn, { rotate: "0deg", scale: "1", translate: "0px 0px" }, { duration: 200 })); s.bg(s.lean(0, 200));
   if (st.pos.y < st.ground - 4) { await s.move(st.pos.x, st.ground, { duration: 480, easing: FALL }); st.impact = 1.4; s.pose("sit"); await s.land(); }
   s.bg(sfx(s, "!", st.pos.x, st.pos.y - st.w * 1.08, 90, "#fff", 600));
   await s.wait(500);

@@ -19,9 +19,9 @@ const adorable: Beat = async (s, v) => {
   // A head comes round the edge of the screen.
   s.face("left");
   st.place(st.W + st.w * 0.55, st.ground);
-  await s.walk(st.W + st.w * 0.24, { rate: 1.6 });
+  await s.walk(st.W + st.w * 0.2, { rate: 1.6, freeze: true });
   st.play("meow");
-  await s.wait(650); // is this LinkedIn?
+  await s.wait(500); // is this LinkedIn?
   await s.walk(st.W - st.w * 0.5, { rate: 1.7 });
   await s.wait(300);
   s.pose("wave"); st.play("purr");
@@ -46,7 +46,7 @@ const needy: Beat = async (s, v) => {
   const { st } = s;
   const t = ledge(s) ?? spread(s).at(-1)!;
   const r = t.el.getBoundingClientRect();
-  const top = clamp(r.top + 8, st.w * 0.9, st.H * 0.72);
+  const perch = r.top + 8, top = clamp(perch + 24, st.w * 0.98, st.H * 0.8), sag = top - perch - 8; // the post gives way until he fits
   st.place(st.W + st.w * 0.5, st.ground);
   await s.walk(beside(s, t, 0.42), { rate: 2 });
   v.ask(arrive(s));
@@ -55,7 +55,7 @@ const needy: Beat = async (s, v) => {
   // First attempt.
   await s.leap(r.right + st.w * 0.2, st.ground - st.w * 0.2, 4);
   st.play("boing");
-  s.bg(sfx(s, "BONK", r.right, st.part("face").top, 76));
+  s.bg(sfx(s, "BONK", r.right, st.part("head").top, 76));
   st.nudge(t.el, [{ translate: "0 0" }, { translate: "-14px 0" }, { translate: "0 0" }], { duration: 340, delay: 40 });
   await s.leap(r.right + st.w * 0.46, st.ground, 6);
   await s.land();
@@ -63,16 +63,17 @@ const needy: Beat = async (s, v) => {
   await s.crouch(420);
   // Second attempt. Technically a success.
   const x = t.c.x + r.width * 0.2;
-  await s.leap(x, top, st.w * 0.14);
+  await s.leap(x, perch, st.w * 0.14);
   st.play("thud");
   s.pose("sit");
-  s.bg(s.page(t, { translate: "0px 16px", rotate: "3deg", scale: "1.02 0.94" }, { duration: 800, easing: SETTLE }));
+  s.bg(s.page(t, { translate: `0px ${sag}px`, rotate: "3deg", scale: "1.02 0.94" }, { duration: 800, easing: SETTLE }));
+  s.bg(s.move(x, top, { duration: 800, easing: SETTLE }));
   await s.squash();
   await s.wait(700); // so far so good
   st.play("squeak");
   const deg = 15, rad = Math.sin((deg * Math.PI) / 180);
   const dx = x - t.c.x;
-  s.bg(s.page(t, { translate: "0px 16px", rotate: `${deg}deg` }, { duration: 750, easing: "cubic-bezier(.5,0,.6,1)" }));
+  s.bg(s.page(t, { translate: `0px ${sag}px`, rotate: `${deg}deg` }, { duration: 750, easing: "cubic-bezier(.5,0,.6,1)" }));
   s.bg(s.lean(deg, 750));
   await s.move(x, top + dx * rad, { duration: 750, easing: "cubic-bezier(.5,0,.6,1)" });
   s.pose("flop");
@@ -105,7 +106,8 @@ async function swat(s: Scope, t: Toy, away = false): Promise<void> {
   s.bg(s.lean(-10, 120));
   await s.wait(140);
   st.play("thud"); st.shake(6, 260);
-  s.bg(sfx(s, "SWAT", clamp(st.pos.x - st.w * 0.45, t.home.left + 60, t.home.right - 40), clamp(st.pos.y - st.w * 0.45, t.home.top + 40, t.home.bottom - 20), 120));
+  const paw = st.part("paw");
+  s.bg(sfx(s, "SWAT", paw.left - 110, paw.bottom + 60, 120));
   const drop = Math.min(26, st.H - t.home.top);
   s.bg((async () => {
     if (away) { await s.page(t, { translate: `${-st.W}px ${-st.H * 0.3}px`, rotate: "-420deg" }, { duration: 900, easing: "cubic-bezier(.2,.6,.6,1)" }); return; }
@@ -176,15 +178,16 @@ function bitten(w: number, h: number, n: number): string {
   return `polygon(${pts.join(",")})`;
 }
 
-const mouth = (s: Scope): Point => {
-  const r = s.st.part("mouth");
+/** Where his mouth is, or will be once it is open. */
+const mouth = (s: Scope, pose: "chomp" | "roar" = "chomp"): Point => {
+  const r = s.st.part("mouth", pose);
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 };
 
 async function eat(s: Scope, t: Toy, quick = false): Promise<void> {
   const { st } = s, { width: w, height: h } = t.home;
   s.toward(t.c.x);
-  const dir = -1, m = mouth(s), reach = st.part("face").width * 0.3;
+  const dir = -1, m = mouth(s), reach = st.part("head").width * 0.42;
   const k = Math.min(0.66, (st.w * 0.62) / h), oy = t.c.y - t.home.top;
   const at = (right: number): string => `${m.x - reach - t.c.x - (right - w / 2) * k}px ${m.y - t.c.y - (h / 2 - oy) * k}px`;
   await s.crouch(quick ? 160 : 300);
@@ -197,8 +200,8 @@ async function eat(s: Scope, t: Toy, quick = false): Promise<void> {
     await s.wait(110);
     st.play("chomp");
     s.bg(s.page(t, { clipPath: bitten(w, h, i) }, { duration: 1 }));
-    s.bg(sfx(s, ["CHOMP", "NOM", "NOM"][i - 1]!, m.x + rand(-90, 20), st.part("face").top - 10, 84, "#ffd23f", 480));
-    bits(s, m, 9, { dir: -0.5 });
+    s.bg(sfx(s, ["CHOMP", "NOM", "NOM"][i - 1]!, m.x - reach * rand(2.2, 2.7), m.y + reach * 1.25, 92, "#ffd23f", 480));
+    bits(s, { x: m.x - reach * 0.8, y: m.y + 10 }, 10, { dir: -0.9, up: 36 });
     await s.wait(330);
     if (i < 3 && !quick) await s.page(t, { translate: at(rights[i]!), rotate: `${i % 2 ? 4 : -5}deg` }, { duration: 170 });
   }
@@ -207,8 +210,8 @@ async function eat(s: Scope, t: Toy, quick = false): Promise<void> {
   // It goes down. You can see where.
   st.weight = Math.min(1.42, st.weight + 0.17);
   st.play("boing"); st.rig.jiggle();
-  s.bg(s.tween(st.fat, { scale: `${st.weight} ${1 + (st.weight - 1) * 0.3}` }, { duration: 520, easing: "cubic-bezier(.3,2.6,.5,1)" }));
-  await s.wait(quick ? 250 : 620);
+  s.bg(s.tween(st.fat, { scale: `${st.weight} ${Math.min(1 + (st.weight - 1) * 0.3, (st.H * 0.98) / st.w)}` }, { duration: 520, easing: "cubic-bezier(.3,2.6,.5,1)" }));
+  await s.wait(quick ? 250 : 480);
   s.pose("sit");
 }
 
@@ -218,8 +221,8 @@ const burp: Beat = async (s) => {
   await s.crouch(550);
   await s.wait(260);
   s.pose("roar"); s.bg(s.release(120)); st.play("burp"); st.shake(7, 500);
-  const m = mouth(s), dir = st.facing === "left" ? -1 : 1;
-  s.bg(sfx(s, "BUUURP", m.x + dir * st.part("face").width * 0.9, m.y + st.w * 0.3, 130, "#b7e36a", 1200));
+  const m = mouth(s, "roar"), dir = st.facing === "left" ? -1 : 1;
+  s.bg(sfx(s, "BUUURP", m.x + dir * st.part("head").width * 0.9, m.y + st.w * 0.3, 130, "#b7e36a", 1200));
   bits(s, m, 12, { glyphs: ["Agree?", "#hustle", "👍", "💡", "humbled", "👏"], dir: dir * 1.4, size: 30, spread: 300, up: 170 });
   for (const t of st.asides()) st.nudge(t.el, [{ rotate: "0deg" }, { rotate: `${dir * 3}deg` }, { rotate: "0deg" }], { duration: 700 });
   await s.wait(650);
@@ -230,8 +233,8 @@ const burp: Beat = async (s) => {
 const snack: Beat = async (s, v) => {
   const { st } = s, [first, ...rest] = spread(s);
   st.place(st.W + st.w * 0.5, st.ground);
-  await s.walk(beside(s, first!, 0.34), { rate: 1.9 });
-  await s.wait(350);
+  await s.walk(beside(s, first!, 0.34), { rate: 2.2 });
+  await s.wait(120);
   bits(s, mouth(s), 3, { colors: ["#bfe6ff"], up: 10, spread: 20, size: 12 }); // drool
   await eat(s, first!);
   v.ask(arrive(s));
@@ -254,11 +257,11 @@ const rage: Beat = async (s, v) => {
   for (let i = 0; i < 2; i++) { await s.leap(st.pos.x + (x - st.pos.x) / (2 - i), st.ground, st.w * 0.1); s.bg(s.land(13)); await s.wait(170); }
   s.pose("sit"); await s.wait(260);
   // The breath in. The posts lean toward him.
-  const m = mouth(s);
+  const m = mouth(s, "roar");
   s.bg(s.tween(st.fat, { scale: "1.22 1.12" }, { duration: 750, easing: "cubic-bezier(.3,0,.3,1)" }));
   s.bg(s.lean(9, 700));
   for (const t of toys) s.bg(s.page(t, { translate: "46px 0px", rotate: "2deg" }, { duration: 700 }));
-  await s.wait(980);
+  await s.wait(850);
   s.pose("roar"); st.play("roar");
   s.bg(s.tween(st.fat, { scale: "1 1" }, { duration: 160, easing: OUT })); s.bg(s.lean(-7, 120));
   st.shake(20, 1300);

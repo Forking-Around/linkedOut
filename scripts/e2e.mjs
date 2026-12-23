@@ -1,3 +1,4 @@
+// Run `npm run build:test` first: the timings here expect the 10-second pace.
 // Loads dist/ as a real extension in a throwaway Chrome profile and waits for the tiger on a stand-in feed page.
 // The page has a strict CSP with Trusted Types, as LinkedIn may. Nothing is requested from LinkedIn: every request is answered locally. Usage: node scripts/e2e.mjs <outDir> [ignore|escape|draft]
 // With a mode, he starts at his last level and the tab must close (ignore) or survive (escape, draft).
