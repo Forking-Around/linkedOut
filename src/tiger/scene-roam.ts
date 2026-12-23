@@ -101,7 +101,7 @@ export const closeup: Beat = async (s) => {
   const { st } = s, home = { ...st.pos };
   s.pose("sit");
   await s.wait(300);
-  const f = st.part("face"), zoom = clamp((st.H * 0.8) / f.height, 1.15, 2.1), above = st.pos.y - (f.top + f.height / 2);
+  const f = st.part("head"), zoom = clamp((st.H * 0.8) / f.height, 1.15, 2.1), above = st.pos.y - (f.top + f.height / 2);
   const over = (f.left + f.right) / 2 - st.pos.x;
   s.bg(s.tween(st.turn, { scale: `${zoom}` }, { duration: 1100 }));
   await s.move(clamp(st.pos.x, st.W * 0.4, st.W * 0.6) - over * zoom, st.H * 0.54 + above * zoom, { duration: 1100 });

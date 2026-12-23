@@ -1,11 +1,11 @@
 import type { AngerState, Level, Settings } from "../shared/types";
 
-/** TODO before publishing: change to 60. 10 is for testing in the browser. */
-const SECONDS_PER_LEVEL = 10;
+/** Set by scripts/build.mjs: 10 for `npm run build:test`, otherwise 60. Undefined under vitest. */
+declare const __SECONDS_PER_LEVEL__: number | undefined;
 
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
-  secondsPerLevel: SECONDS_PER_LEVEL,
+  secondsPerLevel: typeof __SECONDS_PER_LEVEL__ === "number" ? __SECONDS_PER_LEVEL__ : 60,
   soundEnabled: false,
   volume: 0.4
 };

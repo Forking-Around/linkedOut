@@ -1,27 +1,24 @@
 import type { Level, Pose, SoundName, TigerRig, TigerSound } from "../shared/types";
 import { getVisiblePosts } from "../posts";
 import { RIG_CSS, WALK_GAIT, createTiger } from "./rig";
+import { Anchors } from "./show-anchors";
+import type { PartName } from "./show-anchors";
 import { STAGE_CSS } from "./show-css";
-import { div } from "./show-fx";
+import { bits, div } from "./show-fx";
 
 export class Cancelled extends Error {}
 export type Props = Record<string, string>;
 export interface Point { x: number; y: number; }
 /** A page element he may play with, and where it was before he touched it. */
 export interface Toy { el: HTMLElement; home: DOMRect; c: Point; }
-export interface WalkOptions { rate?: number; quiet?: boolean; prints?: boolean; }
+export interface WalkOptions { /** Stops mid-stride, standing, instead of sitting down. */ freeze?: boolean; rate?: number; quiet?: boolean; prints?: boolean; }
 
 const EASE = "cubic-bezier(.35,0,.25,1)";
 export const OUT = "cubic-bezier(.15,.8,.3,1)";
 export const IN = "cubic-bezier(.6,0,.9,.4)";
 export const BACK = "cubic-bezier(.3,1.7,.5,1)";
-/** Where to find parts of him in whatever drawing is on stage, and where they roughly are if the artist renames them. */
-const PARTS = {
-  face: { find: '[data-anchor="head"], [class$="head"]', box: [0.28, 0.1, 0.44, 0.36] },
-  mouth: { find: '[data-anchor="mouth"], .chompmouth, .mouths, .mouth', box: [0.42, 0.36, 0.16, 0.08] }
-} as const;
 /** Big animals have a slow stride. */
-const CADENCE = 0.78;
+const CADENCE = 0.56;
 /** Constant acceleration, as easings: falling, and its mirror image. */
 export const FALL = "cubic-bezier(.333,0,.667,.333)";
 export const RISE = "cubic-bezier(.333,.667,.667,1)";
@@ -50,6 +47,8 @@ export class Stage {
   readonly over = div("layer");  // in front of him: lettering, crumbs, claw marks
   readonly ui = div("layer");
   readonly rig: TigerRig = createTiger();
+  readonly anchors = new Anchors(this.fat, this.rig.el);
+  pose: Pose = "sit";
   readonly toys: Toy[];
   readonly size: number;
   w: number;
@@ -96,27 +95,12 @@ export class Stage {
     this.actor.style.translate = `${x - w / 2}px ${y - w}px`;
   }
 
-  /** Measured from the drawing, so it follows every pose, lean and squash. */
-  part(name: keyof typeof PARTS): DOMRect {
-    const { find, box } = PARTS[name];
-    let best: DOMRect | undefined;
-    for (const el of this.rig.el.querySelectorAll(find)) {
-      const r = el.getBoundingClientRect();
-      if (r.width > 1 && r.height > 1 && (!best || r.width * r.height > best.width * best.height)) best = r;
-    }
-    if (best) return best;
-    const b = this.fat.getBoundingClientRect(), x = this.facing === "left" ? 1 - box[0] - box[2] : box[0];
-    return new DOMRect(b.left + b.width * x, b.top + b.height * box[1], b.width * box[2], b.height * box[3]);
-  }
-  /** Top of whatever is drawn right now, ignoring puffs and sweat. */
-  artTop(): number {
-    let top = Infinity;
-    for (const el of this.rig.el.querySelectorAll("path, ellipse, circle, rect, polygon")) {
-      if (el.closest(".fx, defs, clipPath, mask")) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width > 1 && r.height > 1) top = Math.min(top, r.top);
-    }
-    return Number.isFinite(top) ? top : this.pos.y - this.w;
+  /** A part of him on screen right now; or, given a pose, where it will be once he strikes it. */
+  part(name: PartName, pose = this.pose): DOMRect { return this.anchors.rect(name, pose, this.facing); }
+
+  /** His shadow belongs to the floor, not to him. */
+  shadow(on: boolean): void {
+    for (const el of this.rig.el.querySelectorAll<SVGElement>(".x-shadow, .shadow")) el.style.visibility = on ? "" : "hidden";
   }
 
   /** A footfall is felt by whatever is near it. */
@@ -307,6 +291,7 @@ export class Scope {
   pose(p: Pose, rate = 1): void {
     this.check();
     const { rig } = this.st;
+    this.st.pose = p;
     rig.setPose(p);
     setTempo(rig, rate);
   }
@@ -343,6 +328,7 @@ export class Scope {
     const accel = (top * top) / (2 * Math.min(step, Math.abs(x - st.pos.x) / 2));
     const phase = rand(0, 6), prints = o.prints !== false;
     let v = seen ? 0 : top, walked = 0, steps = 0, standing = false;
+    if (seen) this.settle();
     this.pose("waddle", Math.max(0.1, v / natural));
     await this.hold<void>((done) => {
       let last = performance.now(), frame = 0;
@@ -373,7 +359,7 @@ export class Scope {
       frame = requestAnimationFrame(tick);
       return () => cancelAnimationFrame(frame);
     });
-    this.pose("sit");
+    if (o.freeze) setTempo(st.rig, 0.03); else { this.pose("sit"); this.settle(); }
   }
   private async print(i: number): Promise<void> {
     const { st } = this;
@@ -395,12 +381,22 @@ export class Scope {
     const fall = Math.sqrt((2 * down) / g), duration = Math.sqrt((2 * up) / g) + fall;
     const arc = (g * duration * duration) / 8;
     st.impact = g * fall;
+    st.shadow(false);
     this.bg(this.anim(st.hop, [{ translate: "0 0", easing: RISE }, { translate: `0 ${-arc}px`, easing: FALL }, { translate: "0 0" }], { duration }));
     this.bg((async () => { // stretches on the way up, gathers himself on the way down
       await this.tween(st.body, { scale: ".93 1.08" }, { duration: duration * 0.3, easing: OUT });
       await this.tween(st.body, { scale: "1 1" }, { duration: duration * 0.6 });
     })());
     await this.move(x, y, { duration, easing: "linear" });
+    st.shadow(y > st.ground - 4);
+  }
+  /** Weight shifting as he sits or gets up: a dip, some dust, and the floor notices. */
+  settle(): void {
+    const { st } = this;
+    if (st.reduced || st.pos.y < st.ground - 4) return;
+    this.bg(this.anim(st.body, [{ scale: "1 1", easing: OUT }, { scale: "1.035 .945", offset: 0.28, easing: "ease-in-out" }, { scale: ".99 1.012", offset: 0.65, easing: "ease-in-out" }, { scale: "1 1" }], { duration: 420 }));
+    for (const side of [-0.3, 0.05, 0.32]) bits(this, { x: st.pos.x + st.w * side, y: st.pos.y - 8 }, 3, { colors: ["#d9cfc0cc", "#e9e1d4cc"], up: 34, spread: 90, size: 20 });
+    st.shiver();
   }
   /** Hits the ground: deeper and longer the faster he arrived, then one small bounce. */
   async squash(k = 1 - clamp(this.st.impact * 0.17, 0.07, 0.36), ms = 380 + (1 - k) * 700): Promise<void> {

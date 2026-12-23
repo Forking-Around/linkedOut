@@ -2,6 +2,7 @@ import { build } from "esbuild";
 import { cp, mkdir, rm } from "node:fs/promises";
 
 const demo = process.argv.includes("--demo");
+const secondsPerLevel = process.argv.includes("--fast") ? 10 : 60;
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist", { recursive: true });
 
@@ -13,6 +14,7 @@ await build({
   format: "iife",
   outdir: "dist",
   target: "chrome120",
+  define: { __SECONDS_PER_LEVEL__: String(secondsPerLevel) },
   logLevel: "info"
 });
 

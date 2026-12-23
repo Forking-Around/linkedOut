@@ -111,7 +111,7 @@ export class Bubble implements Voice {
     this.dodges--;
     this.dodging = true;
     const { st } = this.s;
-    const b = this.stay.getBoundingClientRect(), keep = [this.leave.getBoundingClientRect(), this.text.getBoundingClientRect(), st.part("face")];
+    const b = this.stay.getBoundingClientRect(), keep = [this.leave.getBoundingClientRect(), this.text.getBoundingClientRect(), st.part("head")];
     const clear = (l: number, t: number): boolean => keep.every((k) => l + b.width < k.left - 6 || l > k.right + 6 || t + b.height < k.top - 6 || t > k.bottom + 6);
     let best = { l: b.left, t: b.top, score: -1 };
     for (let i = 0; i < 48; i++) {
@@ -141,7 +141,7 @@ export class Bubble implements Voice {
   private layout(snap: boolean): void {
     const { st } = this.s;
     this.at.x += st.strolled; this.goal.x += st.strolled; st.strolled = 0; // keeps step with him
-    const t = st.fat.getBoundingClientRect(), f = st.part("face"), w = this.el.offsetWidth, h = this.el.offsetHeight;
+    const t = st.fat.getBoundingClientRect(), f = st.part("head"), w = this.el.offsetWidth, h = this.el.offsetHeight;
     if (this.row.hidden && (t.right < 0 || t.left > st.W)) { this.hush(); return; } // he took his remark with him
     // He is large, so covering his body is fine; covering his face or the countdown is not.
     const cx = clamp((f.left + f.right) / 2, 0, st.W), my = f.top + f.height * 0.6;
@@ -174,7 +174,7 @@ export class Bubble implements Voice {
         this.stay.style.translate = "0px 0px";
       }
     }
-    const k = snap || st.reduced ? 1 : 0.2;
+    const k = snap || st.reduced ? 1 : covers(this.at.x, this.at.y) > 0 ? 0.5 : 0.2;
     this.at.x += (this.goal.x - this.at.x) * k;
     this.at.y += (this.goal.y - this.at.y) * k;
     this.at.x = clamp(this.at.x, EDGE, st.W - w - EDGE);

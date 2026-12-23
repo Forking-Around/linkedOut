@@ -3,7 +3,9 @@ export const STAGE_CSS = `
 *{box-sizing:border-box}
 .layer{position:fixed;inset:0;pointer-events:none;overflow:clip}
 .actor{position:fixed;left:0;top:0;pointer-events:none;will-change:translate}
+.fat{position:relative}
 .turn,.body,.fat{transform-origin:50% 97%}
+.mark{position:absolute;visibility:hidden;pointer-events:none}
 .fog{position:absolute;border-radius:50%;background:radial-gradient(closest-side,#ffffffb0,#ffffff60 60%,#fff0);translate:-50% -50%}
 .print{position:absolute;width:30px;height:24px;margin:-12px;border-radius:50% 50% 45% 45%;background:#5b3a22;opacity:0}
 .toe{position:absolute;width:10px;height:12px;border-radius:50%;background:inherit;top:-12px}

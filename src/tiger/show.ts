@@ -8,7 +8,7 @@ import { roam } from "./scene-roam";
 import type { Answer } from "./show-bubble";
 import { Bubble } from "./show-bubble";
 import { bits, sfx } from "./show-fx";
-import { Cancelled, FALL, Scope, Stage } from "./show-stage";
+import { Cancelled, FALL, Scope, Stage, clamp } from "./show-stage";
 
 export interface ShowDeps { sound: TigerSound; onLeave: () => void; }
 
@@ -122,7 +122,7 @@ export class TigerShow {
     const { st } = s;
     bubble.settle();
     bubble.say(line(level, "leave"));
-    st.body.style.rotate = st.turn.style.rotate = "0deg"; st.body.style.scale = "1 1"; st.turn.style.scale = "1";
+    st.body.style.rotate = st.turn.style.rotate = "0deg"; st.body.style.scale = "1 1"; st.turn.style.scale = "1"; st.turn.style.translate = "0px 0px"; st.shadow(true);
     st.play("tada");
     s.bg(st.tidy());
     s.pose("dance");
@@ -153,7 +153,7 @@ export class TigerShow {
     const { st } = s;
     if (st.reduced) { await s.wait(1600); await s.anim(st.host, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" }); return; }
     // Stopped mid-air, upside down or enormous: get back to being a tiger on the floor.
-    s.bg(s.tween(st.turn, { rotate: "0deg", scale: "1" }, { duration: 200 })); s.bg(s.lean(0, 200)); s.bg(s.release());
+    s.bg(s.tween(st.turn, { rotate: "0deg", scale: "1", translate: "0px 0px" }, { duration: 200 })); s.bg(s.lean(0, 200)); s.bg(s.release());
     if (st.w > st.size * 1.3) {
       st.play("squeak");
       await s.move(st.pos.x, st.H + st.w, { duration: 500, easing: "ease-in" });
@@ -172,7 +172,13 @@ export class TigerShow {
       await s.crouch(300);
       s.bg(s.release());
       st.play("boing");
-      st.fat.style.transformOrigin = st.body.style.transformOrigin = "50% 52%";
+      s.pose("sleep"); // curls up first
+      st.shadow(false);
+      await s.wait(420);
+      const ball = st.rig.el.querySelector(".j-ball")?.getBoundingClientRect(), box = st.fat.getBoundingClientRect();
+      const mid = ball && ball.height > 1 ? clamp(((ball.top + ball.bottom) / 2 - box.top) / box.height, 0.3, 0.9) : 0.7;
+      st.fat.style.transformOrigin = "50% 97%";
+      st.body.style.transformOrigin = `50% ${(mid * 100).toFixed(1)}%`;
       const turns = Math.max(1, Math.round(Math.abs(out - st.pos.x) / (st.w * 2.4)));
       s.bg(s.anim(st.body, [{ rotate: "0deg" }, { rotate: `${(right ? 1 : -1) * 360 * turns}deg` }], { duration: 1900, easing: "cubic-bezier(.5,0,.8,.7)" }));
       await s.move(out, st.ground, { duration: 1900, easing: "cubic-bezier(.5,0,.8,.7)" });
